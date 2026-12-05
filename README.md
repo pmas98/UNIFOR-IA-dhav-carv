@@ -6,16 +6,28 @@ Ferramenta forense desenvolvida **exclusivamente com a biblioteca padrão do Pyt
 
 ## Arquitetura Modular (SOLID)
 
-O projeto isola cada responsabilidade em um módulo dedicado:
+```text
+UNIFOR-IA-dhav-carv/
+├── main.py             # Ponto de entrada (lê ./img.dd e orquestra o pipeline)
+├── src/
+│   ├── schema.py       # Estruturas imutáveis (FrameHeader, DhavFrame) e tipos
+│   ├── decode.py       # Decodificação bit a bit do timestamp de 32 bits
+│   ├── scan.py         # Varredura mmap somente leitura e recorte nas 3 regras
+│   ├── db.py           # Persistência SQLite parametrizada e checagem de hash
+│   └── video.py        # Junção por câmera (.h264/.dav) e conversão via FFmpeg
+└── docs/
+    ├── relatorio.md    # Relatório técnico em Markdown
+    └── relatorio.pdf   # Relatório técnico diagramado (8 páginas em A4)
+```
 
 | Arquivo | Responsabilidade |
 | :--- | :--- |
 | `main.py` | Ponto de entrada: define `IMAGE_PATH = Path("./img.dd")`, calcula SHA-256 em blocos de 1 MiB, verifica reprocessamento e orquestra o pipeline. |
-| `schema.py` | Estruturas de dados imutáveis (`FrameHeader`, `DhavFrame`) e mapa de tipos (`FRAME_TYPE_NAMES`). |
-| `decode.py` | Decodificação bit a bit (`>>` e `&`) do timestamp compactado de 32 bits do cabeçalho DHAV. |
-| `scan.py` | Varredura somente leitura com `mmap(..., access=mmap.ACCESS_READ)`, leitura *little-endian* (`struct`), recorte pelas 3 regras sem depender do rodapé `dhav` e gravação por câmera com `pathlib`. |
-| `db.py` | Inicialização do banco SQLite (`dhav_catalog.db`), checagem de hash duplicado e inserção transacional usando apenas consultas parametrizadas (`?`). |
-| `video.py` | Junção ordenada dos frames de vídeo (`0xFD`/`0xFC`) por câmera em `.h264`/`.dav` e encapsulamento em `.mp4` via **FFmpeg**. |
+| `src/schema.py` | Estruturas de dados imutáveis (`FrameHeader`, `DhavFrame`) e mapa de tipos (`FRAME_TYPE_NAMES`). |
+| `src/decode.py` | Decodificação bit a bit (`>>` e `&`) do timestamp compactado de 32 bits do cabeçalho DHAV. |
+| `src/scan.py` | Varredura somente leitura com `mmap(..., access=mmap.ACCESS_READ)`, leitura *little-endian* (`struct`), recorte pelas 3 regras sem depender do rodapé `dhav` e gravação por câmera com `pathlib`. |
+| `src/db.py` | Inicialização do banco SQLite (`dhav_catalog.db`), checagem de hash duplicado e inserção transacional usando apenas consultas parametrizadas (`?`). |
+| `src/video.py` | Junção ordenada dos frames de vídeo (`0xFD`/`0xFC`) por câmera em `.h264`/`.dav` e encapsulamento em `.mp4` via **FFmpeg**. |
 
 ---
 
@@ -67,4 +79,4 @@ output/
 
 ## Relatório Técnico
 
-O relatório técnico completo (8 páginas em A4) está disponível em `relatorio.pdf` e em formato Markdown em `relatorio.md`.
+O relatório técnico completo (8 páginas em A4) está disponível em `docs/relatorio.pdf` e em formato Markdown em `docs/relatorio.md`.

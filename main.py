@@ -2,9 +2,9 @@ import hashlib
 from pathlib import Path
 import sys
 
-from db import get_existing_image, init_db, save_to_db
-from scan import save_frames, scan_signatures
-from video import assemble_videos
+from src.db import get_existing_image, init_db, save_to_db
+from src.scan import save_frames, scan_signatures
+from src.video import assemble_videos
 
 CHUNK_SIZE = 1024 * 1024
 IMAGE_PATH = Path("./img.dd")

@@ -3,8 +3,8 @@ import struct
 import subprocess
 from pathlib import Path
 
-from scan import FOOTER_SIZE, HEADER_SIZE, SIGNATURE_FOOTER
-from schema import DhavFrame
+from src.scan import FOOTER_SIZE, HEADER_SIZE, SIGNATURE_FOOTER
+from src.schema import DhavFrame
 
 VIDEO_FRAME_TYPES = (0xFD, 0xFC)
 

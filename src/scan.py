@@ -3,8 +3,8 @@ import struct
 import time
 from pathlib import Path
 
-from decode import decode_dhav_timestamp
-from schema import FRAME_TYPE_NAMES, DhavFrame, FrameHeader
+from src.decode import decode_dhav_timestamp
+from src.schema import FRAME_TYPE_NAMES, DhavFrame, FrameHeader
 
 SIGNATURE_HEADER = b"DHAV"
 SIGNATURE_FOOTER = b"dhav"
