@@ -1,2 +1,4 @@
 img.dd
 *.pyc
+__pycache__/
+output/

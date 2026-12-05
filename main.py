@@ -1,33 +1,68 @@
-import argparse
 import hashlib
 from pathlib import Path
 import sys
-from scan import scan_signatures, save_frames
-from schema import FRAME_TYPE_NAMES
-from decode import decode_dhav_timestamp
+
+from db import get_existing_image, init_db, save_to_db
+from scan import save_frames, scan_signatures
 
 CHUNK_SIZE = 1024 * 1024
 IMAGE_PATH = Path("./img.dd")
 OUTPUT_DIR = Path("output")
+FRAMES_DIR = OUTPUT_DIR / "frames"
+DB_PATH = OUTPUT_DIR / "dhav_catalog.db"
+
 
 def compute_sha256(image_path: Path, chunk_size: int = CHUNK_SIZE) -> str:
     digest = hashlib.sha256()
+    with image_path.open("rb") as fh:
+        while chunk := fh.read(chunk_size):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main() -> int:
+    if not IMAGE_PATH.is_file():
+        print("Arquivo img.dd tem que estar na raiz do projeto", file=sys.stderr)
+        return 1
+
+    sha256 = compute_sha256(IMAGE_PATH)
+    image_size = IMAGE_PATH.stat().st_size
+    print(f"SHA-256: {sha256}")
+    print(f"Tamanho: {image_size:,} bytes")
+
+    conn = init_db(DB_PATH)
     try:
-        with image_path.open("rb") as fh:
-            while chunk := fh.read(chunk_size):
-                digest.update(chunk)
-        return digest.hexdigest()
-    except FileNotFoundError:
-        print("Arquivo img.dd tem que estar na raiz do projeto")
+        existing = get_existing_image(conn, sha256)
+        if existing is not None:
+            prev_name, prev_count, prev_date = existing
+            print(
+                f"\nImagem já processada anteriormente ({prev_name}, "
+                f"{prev_count} frames em {prev_date})."
+            )
+            resp = input("Deseja reprocessar? [s/N]: ").strip().lower()
+            if resp not in ("s", "sim", "y", "yes"):
+                print("Reprocessamento cancelado.")
+                return 0
 
-sha256 = compute_sha256(IMAGE_PATH)
-frames, tempo = scan_signatures(IMAGE_PATH)
-save_frames(frames, IMAGE_PATH, OUTPUT_DIR)
+        headers, tempo = scan_signatures(IMAGE_PATH)
+        frames = save_frames(headers, IMAGE_PATH, FRAMES_DIR)
+        save_to_db(conn, IMAGE_PATH.name, sha256, image_size, frames)
 
-print(f"SHA-256: {sha256}")
-print(f"Frames encontrados com DHAV: {len(frames)}")
-for f in frames[:10]:
-    tipo = FRAME_TYPE_NAMES.get(f.ftype, f"Desconhecido (0x{f.ftype:02X})")
-    print(f"0x{f.offset:08X} cam={f.camera} seq={f.sequence} {tipo} "
-          f"sub={f.subtype} size={f.header_size} ext={f.ext_len} ts=0x{f.ts_raw:08X}")
-    print(f"Timestamp: {decode_dhav_timestamp(f.ts_raw)}")
+        cameras = sorted({f.camera for f in frames})
+        min_ts = min(f.timestamp_iso for f in frames)
+        max_ts = max(f.timestamp_iso for f in frames)
+        com_rodape = sum(1 for f in frames if f.has_footer)
+
+        print(f"Frames encontrados com DHAV: {len(frames)} ({tempo * 1000:.2f} ms)")
+        print(f"Câmeras: {len(cameras)} ({cameras})")
+        print(f"Intervalo: {min_ts} -> {max_ts}")
+        print(f"Rodapé 'dhav': {com_rodape} com | {len(frames) - com_rodape} sem")
+        print(f"Banco salvo em: {DB_PATH.resolve()}")
+    finally:
+        conn.close()
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
