@@ -1,5 +1,7 @@
 # DHAV Forensic Carver
 
+**Equipe:** Pedro Gabriel Carvalho Fernandes e Ian de Siqueira Vasconcelos
+
 Ferramenta forense desenvolvida **exclusivamente com a biblioteca padrão do Python** para localizar, recortar (*carving*), catalogar em SQLite e reconstruir vídeos (via FFmpeg) a partir de uma imagem bruta de disco (`img.dd`) de gravadores DVR no formato proprietário **DHAV**.
 
 ---

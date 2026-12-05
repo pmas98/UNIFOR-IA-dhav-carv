@@ -1,6 +1,7 @@
 # Relatório Técnico — Ferramenta Forense para Recorte (*Carving*), Catalogação e Reconstrução de Vídeos DHAV
 
 **Projeto:** Extração Forense de Frames DHAV a partir de Imagem Bruta de Disco (`img.dd`)  
+**Equipe:** Pedro Gabriel Carvalho Fernandes e Ian de Siqueira Vasconcelos  
 **Linguagem:** Python 3 (Biblioteca Padrão) + FFmpeg  
 **Evidência Validada:** `img.dd` (`10.132.994` bytes | SHA-256: `4704e011...924bf6a`)  
 
