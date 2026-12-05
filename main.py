@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import sys
 from scan import scan_signatures 
+from schema import FRAME_TYPE_NAMES
 
 CHUNK_SIZE = 1024 * 1024
 IMAGE_PATH = Path("./img.dd")
@@ -23,3 +24,7 @@ frames, tempo = scan_signatures(IMAGE_PATH)
 
 print(f"SHA-256: {sha256}")
 print(f"Frames encontrados com DHAV: {len(frames)}")
+for f in frames[:10]:
+    tipo = FRAME_TYPE_NAMES.get(f.ftype, f"Desconhecido (0x{f.ftype:02X})")
+    print(f"0x{f.offset:08X} cam={f.camera} seq={f.sequence} {tipo} "
+          f"sub={f.subtype} size={f.header_size} ext={f.ext_len} ts=0x{f.ts_raw:08X}")
