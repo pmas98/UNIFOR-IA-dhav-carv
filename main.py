@@ -4,12 +4,15 @@ import sys
 
 from db import get_existing_image, init_db, save_to_db
 from scan import save_frames, scan_signatures
+from video import assemble_videos
 
 CHUNK_SIZE = 1024 * 1024
 IMAGE_PATH = Path("./img.dd")
 OUTPUT_DIR = Path("output")
 FRAMES_DIR = OUTPUT_DIR / "frames"
+VIDEOS_DIR = OUTPUT_DIR / "videos"
 DB_PATH = OUTPUT_DIR / "dhav_catalog.db"
+VIDEO_FPS = 10
 
 
 def compute_sha256(image_path: Path, chunk_size: int = CHUNK_SIZE) -> str:
@@ -60,6 +63,15 @@ def main() -> int:
         print(f"Banco salvo em: {DB_PATH.resolve()}")
     finally:
         conn.close()
+
+    print("\nJuntando frames e convertendo com FFmpeg...")
+    videos = assemble_videos(frames, VIDEOS_DIR, fps=VIDEO_FPS)
+    for cam, info in videos.items():
+        size_txt = f" ({info['mp4_size']:,} bytes)" if "mp4_size" in info else ""
+        print(
+            f"  Câmera {cam:02d}: {info['used']}/{info['total']} frames -> "
+            f"{info['status']}{size_txt}"
+        )
 
     return 0
 
