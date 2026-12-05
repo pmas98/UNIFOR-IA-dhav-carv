@@ -1,5 +1,6 @@
 
 from typing import NamedTuple
+from dataclasses import dataclass
 
 FRAME_TYPE_NAMES = {
     0xFD: "I-frame (Keyframe)",
@@ -18,3 +19,21 @@ class FrameHeader(NamedTuple):
     header_size: int
     ts_raw: int
     ext_len: int
+
+@dataclass(frozen=True)
+class DhavFrame:
+    frame_index: int
+    offset: int
+    frame_type: int
+    frame_type_name: str
+    subtype: int
+    channel: int
+    camera: int
+    sequence: int
+    header_size: int
+    carved_size: int
+    ext_len: int
+    timestamp_raw: int
+    timestamp_iso: str
+    has_footer: bool
+    output_path: str

@@ -2,7 +2,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import sys
-from scan import scan_signatures 
+from scan import scan_signatures, save_frames
 from schema import FRAME_TYPE_NAMES
 from decode import decode_dhav_timestamp
 
@@ -22,6 +22,7 @@ def compute_sha256(image_path: Path, chunk_size: int = CHUNK_SIZE) -> str:
 
 sha256 = compute_sha256(IMAGE_PATH)
 frames, tempo = scan_signatures(IMAGE_PATH)
+save_frames(frames, IMAGE_PATH, OUTPUT_DIR)
 
 print(f"SHA-256: {sha256}")
 print(f"Frames encontrados com DHAV: {len(frames)}")
